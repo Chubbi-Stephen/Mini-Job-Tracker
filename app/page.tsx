@@ -190,9 +190,7 @@ export default function Home() {
 			{activeTab === "analyzer" && (
 				<div className="max-w-4xl mx-auto">
 					<div className="card">
-						<h2 className="text-xl font-semibold mb-6">
-							🤖 AI Job Description Analyzer
-						</h2>
+						<h2 className="text-xl font-semibold mb-6">Description Analyzer</h2>
 						<JobAnalyzer />
 					</div>
 				</div>

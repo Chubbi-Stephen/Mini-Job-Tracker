@@ -77,7 +77,6 @@ export default function JobForm({
 		try {
 			await onSubmit(formData);
 			if (!initialData) {
-				// Reset form only for new job creation
 				setFormData({
 					title: "",
 					company: "",
@@ -87,7 +86,6 @@ export default function JobForm({
 			}
 			setErrors({});
 		} catch (error) {
-			// Error is handled by parent component
 			console.error("Form submission error:", error);
 		} finally {
 			setIsSubmitting(false);
@@ -96,7 +94,6 @@ export default function JobForm({
 
 	const handleInputChange = (field: keyof CreateJobRequest, value: string) => {
 		setFormData((prev) => ({ ...prev, [field]: value }));
-		// Clear error when user starts typing
 		if (errors[field]) {
 			setErrors((prev) => ({ ...prev, [field]: undefined }));
 		}

@@ -1,10 +1,9 @@
 import { JobAnalysis } from "@/app/types/job";
 
-// Mock OpenAI analysis - replace with real OpenAI API call
+// Mock OpenAI analysis/
 export async function analyzeJobDescription(
 	description: string
 ): Promise<JobAnalysis> {
-	// Simulate API delay for realistic UX
 	await new Promise((resolve) => setTimeout(resolve, 1500));
 
 	const mockAnalysis: JobAnalysis = {
@@ -18,7 +17,6 @@ export async function analyzeJobDescription(
 function generateMockSummary(description: string): string {
 	const words = description.toLowerCase();
 
-	// Analyze key terms to generate contextual summaries
 	if (words.includes("senior") || words.includes("lead")) {
 		if (words.includes("react") || words.includes("frontend")) {
 			return "This senior frontend role requires expertise in React and modern web technologies. The position involves leading UI/UX initiatives, mentoring junior developers, and architecting scalable frontend solutions for complex applications.";
@@ -75,7 +73,6 @@ function generateMockSummary(description: string): string {
 		return "A DevOps/Infrastructure role focused on cloud technologies, CI/CD pipelines, and system reliability. The position involves automating deployments, managing cloud resources, and ensuring high availability of applications.";
 	}
 
-	// Fallback generic summary
 	return "This technology role offers opportunities for professional growth in a collaborative environment. The position requires strong technical skills, problem-solving abilities, and the capacity to work effectively in cross-functional teams.";
 }
 
@@ -151,7 +148,6 @@ function generateMockSkills(description: string): string[] {
 
 	const relevantSkills: string[] = [];
 
-	// Technical skills based on job description content
 	if (words.includes("react"))
 		relevantSkills.push(
 			...skillPool.frontend.filter(
@@ -205,7 +201,6 @@ function generateMockSkills(description: string): string[] {
 		relevantSkills.push(...skillPool.data.slice(0, 2));
 	}
 
-	// Always include relevant soft skills
 	if (words.includes("senior") || words.includes("lead")) {
 		relevantSkills.push("Leadership", "Team Collaboration");
 	} else {
@@ -221,83 +216,95 @@ function generateMockSkills(description: string): string[] {
 	return uniqueSkills.slice(0, 3);
 }
 
-/*
-// REAL OPENAI IMPLEMENTATION
-// Uncomment this section and add your OpenAI API key to environment variables
+// USING OPENAI IMPLEMENTATION
 
-export async function analyzeJobDescription(description: string): Promise<JobAnalysis> {
-  const apiKey = process.env.OPENAI_API_KEY;
-  
-  if (!apiKey) {
-    throw new Error('OpenAI API key not configured');
-  }
+// export async function analyzeJobDescription(
+// 	description: string
+// ): Promise<JobAnalysis> {
+// 	const apiKey = process.env.OPENAI_API_KEY;
 
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: 'gpt-3.5-turbo',
-      messages: [
-        {
-          role: 'system',
-          content: `You are a career advisor and resume expert helping job seekers analyze job descriptions. 
-          Provide practical, actionable insights that will help candidates tailor their applications effectively.`
-        },
-        {
-          role: 'user',
-          content: `Please analyze this job description and provide:
-1. A brief, insightful summary (2-3 sentences) highlighting the key responsibilities and requirements
-2. Exactly 3 specific technical or professional skills that a candidate should prominently feature in their resume for this role
+// 	if (!apiKey) {
+// 		throw new Error("OpenAI API key not configured");
+// 	}
 
-Job Description: ${description}
+// 	const response = await fetch("https://api.openai.com/v1/chat/completions", {
+// 		method: "POST",
+// 		headers: {
+// 			Authorization: `Bearer ${apiKey}`,
+// 			"Content-Type": "application/json",
+// 		},
+// 		body: JSON.stringify({
+// 			model: "gpt-3.5-turbo",
+// 			messages: [
+// 				{
+// 					role: "system",
+// 					content: `You are a career advisor and resume expert helping job seekers analyze job descriptions.
+//           Provide practical, actionable insights that will help candidates tailor their applications effectively.`,
+// 				},
+// 				{
+// 					role: "user",
+// 					content: `Please analyze this job description and provide:
+// 1. A brief, insightful summary (2-3 sentences) highlighting the key responsibilities and requirements
+// 2. Exactly 3 specific technical or professional skills that a candidate should prominently feature in their resume for this role
 
-Please respond in valid JSON format:
-{
-  "summary": "Your insightful summary here",
-  "suggestedSkills": ["skill1", "skill2", "skill3"]
-}`
-        }
-      ],
-      max_tokens: 400,
-      temperature: 0.3,
-    }),
-  });
+// Job Description: ${description}
 
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(`OpenAI API error: ${response.status} - ${errorData.error?.message || 'Unknown error'}`);
-  }
+// Please respond in valid JSON format:
+// {
+//   "summary": "Your insightful summary here",
+//   "suggestedSkills": ["skill1", "skill2", "skill3"]
+// }`,
+// 				},
+// 			],
+// 			max_tokens: 400,
+// 			temperature: 0.3,
+// 		}),
+// 	});
 
-  const data = await response.json();
-  const content = data.choices?.[0]?.message?.content;
-  
-  if (!content) {
-    throw new Error('No response content from OpenAI');
-  }
+// 	if (!response.ok) {
+// 		const errorData = await response.json().catch(() => ({}));
+// 		throw new Error(
+// 			`OpenAI API error: ${response.status} - ${
+// 				errorData.error?.message || "Unknown error"
+// 			}`
+// 		);
+// 	}
 
-  try {
-    const parsed = JSON.parse(content);
-    
-    // Validate response structure
-    if (!parsed.summary || !Array.isArray(parsed.suggestedSkills) || parsed.suggestedSkills.length !== 3) {
-      throw new Error('Invalid response format from OpenAI');
-    }
-    
-    return parsed;
-  } catch (parseError) {
-    console.error('Failed to parse OpenAI response:', content);
-    // Fallback to mock analysis if parsing fails
-    return generateFallbackAnalysis(description);
-  }
-}
+// 	const data = await response.json();
+// 	const content = data.choices?.[0]?.message?.content;
 
-function generateFallbackAnalysis(description: string): JobAnalysis {
-  return {
-    summary: "This role offers excellent opportunities for professional growth in a dynamic technology environment. The position requires strong technical capabilities and collaborative skills to deliver impactful solutions.",
-    suggestedSkills: ["Problem Solving", "Technical Communication", "Adaptability"]
-  };
-}
-*/
+// 	if (!content) {
+// 		throw new Error("No response content from OpenAI");
+// 	}
+
+// 	try {
+// 		const parsed = JSON.parse(content);
+
+// 		// Validate response structure
+// 		if (
+// 			!parsed.summary ||
+// 			!Array.isArray(parsed.suggestedSkills) ||
+// 			parsed.suggestedSkills.length !== 3
+// 		) {
+// 			throw new Error("Invalid response format from OpenAI");
+// 		}
+
+// 		return parsed;
+// 	} catch (parseError) {
+// 		console.error("Failed to parse OpenAI response:", content);
+// 		// Fallback to mock analysis if parsing fails
+// 		return generateFallbackAnalysis(description);
+// 	}
+// }
+
+// function generateFallbackAnalysis(description: string): JobAnalysis {
+// 	return {
+// 		summary:
+// 			"This role offers excellent opportunities for professional growth in a dynamic technology environment. The position requires strong technical capabilities and collaborative skills to deliver impactful solutions.",
+// 		suggestedSkills: [
+// 			"Problem Solving",
+// 			"Technical Communication",
+// 			"Adaptability",
+// 		],
+// 	};
+// }

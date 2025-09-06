@@ -4,13 +4,11 @@ import { Job } from "@/app/types/job";
 
 const DATA_FILE = path.join(process.cwd(), "data", "jobs.json");
 
-// Ensure data directory exists
 const dataDir = path.dirname(DATA_FILE);
 if (!fs.existsSync(dataDir)) {
 	fs.mkdirSync(dataDir, { recursive: true });
 }
 
-// Initialize with empty array if file doesn't exist
 if (!fs.existsSync(DATA_FILE)) {
 	fs.writeFileSync(DATA_FILE, JSON.stringify([], null, 2));
 }
@@ -20,7 +18,7 @@ export const storage = {
 		try {
 			const data = fs.readFileSync(DATA_FILE, "utf8");
 			const jobs = JSON.parse(data);
-			// Sort by creation date (newest first)
+
 			return jobs.sort(
 				(a: Job, b: Job) =>
 					new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -62,7 +60,7 @@ export const storage = {
 		jobs[index] = {
 			...jobs[index],
 			...updates,
-			id, // Ensure ID doesn't change
+			id,
 			createdAt: jobs[index].createdAt, // Preserve creation date
 			updatedAt: new Date().toISOString(),
 		};
